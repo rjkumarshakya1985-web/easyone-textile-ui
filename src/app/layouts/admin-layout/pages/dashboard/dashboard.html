@@ -58,7 +58,7 @@
         </div>
         <span class="panel-count">{{ parcel.inTransitLatestSaleVouchers.length }}</span>
       </div>
-      <p-table [value]="parcel.inTransitLatestSaleVouchers" responsiveLayout="scroll">
+      <p-table #parcelTable [value]="parcel.inTransitLatestSaleVouchers" responsiveLayout="scroll" [scrollable]="true">
         <ng-template pTemplate="header">
           <tr>
             <th>Parcel no.</th>
@@ -92,7 +92,7 @@
         </div>
         <span class="panel-count">{{ parcel.openLatestSaleVouchers.length }}</span>
       </div>
-      <p-table [value]="parcel.openLatestSaleVouchers" responsiveLayout="scroll">
+      <p-table #parcelTable [value]="parcel.openLatestSaleVouchers" responsiveLayout="scroll" [scrollable]="true">
         <ng-template pTemplate="header">
           <tr>
             <th>Parcel no.</th>

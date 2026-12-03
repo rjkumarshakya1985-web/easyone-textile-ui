@@ -6,6 +6,7 @@ export interface AdminMenuCatalogItem {
 
 export const ADMIN_MENU_CATALOG: AdminMenuCatalogItem[] = [
   { key: 'admin.dashboard', label: 'Dashboard' },
+  { key: 'admin.product-detail', label: 'Product Detail' },
   { key: 'admin.gstrule', label: 'GST Rules' },
   { key: 'admin.masters', label: 'Masters' },
   { key: 'admin.hsncodes', label: 'HSN Codes', parentKey: 'admin.masters' },

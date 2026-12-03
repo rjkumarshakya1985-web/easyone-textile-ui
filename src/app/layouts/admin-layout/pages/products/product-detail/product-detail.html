@@ -1,0 +1,86 @@
+<main class="product-detail">
+  <p-card>
+    <header class="lookup-heading">
+      <span class="barcode-icon"><i class="pi pi-barcode" aria-hidden="true"></i></span>
+      <div>
+        <h1>Product Detail</h1>
+        <p id="barcode-help">Scan a product barcode or enter it manually.</p>
+      </div>
+    </header>
+
+    <form class="lookup-form" (submit)="$event.preventDefault(); lookup(barcodeInput.value)">
+      <label for="product-barcode">Barcode</label>
+      <div class="lookup-controls">
+        <input #barcodeInput pInputText id="product-barcode" type="text" autocomplete="off"
+          autocapitalize="none" enterkeyhint="search" spellcheck="false" aria-describedby="barcode-help" />
+        <button pButton type="submit" icon="pi pi-search" label="Search"></button>
+        @if (canScanWithCamera) {
+          <button pButton type="button" icon="pi pi-camera" label="Camera" [outlined]="true"
+            (click)="openCamera(camera, preview)"></button>
+        }
+      </div>
+    </form>
+
+    @let lookupState = state();
+    @switch (lookupState.status) {
+      @case ('loading') { <p class="lookup-message" role="status">Looking up product…</p> }
+      @case ('error') { <p class="lookup-message" role="alert">Product lookup failed. Please try again.</p> }
+      @case ('missing') {
+        <p class="lookup-message" role="status">No product found for barcode <strong>{{ lookupState.barcode }}</strong>.</p>
+      }
+    }
+  </p-card>
+
+  @if (lookupState.status === 'ready') {
+    @let product = lookupState.product;
+    <p-card>
+      <h2>{{ product.name }}</h2>
+      <dl class="detail-grid">
+        <div><dt>Supplier name</dt><dd>{{ product.supplierName }}</dd></div>
+        <div><dt>Product category</dt><dd>{{ product.stockGroupName }}</dd></div>
+        <div><dt>HSN code</dt><dd>{{ product.hsnCode || '—' }}</dd></div>
+        <div><dt>Barcode</dt><dd class="barcode-value">{{ product.barcode }}</dd></div>
+        <div><dt>Purchase rate</dt><dd>{{ product.purchaseRate | currency:'INR' }}</dd></div>
+        <div><dt>Wholesale rate</dt><dd>{{ product.wholeSaleRate | currency:'INR' }}</dd></div>
+        <div><dt>Retail rate</dt><dd>{{ (product.retailPrice | currency:'INR') ?? '—' }}</dd></div>
+        <div><dt>MRP</dt><dd>{{ (product.mrpRate | currency:'INR') ?? '—' }}</dd></div>
+      </dl>
+    </p-card>
+
+    <p-card>
+      <h2 id="voucher-heading">Sale Voucher List</h2>
+      @if (product.saleVouchers.length) {
+        <table class="voucher-table" aria-labelledby="voucher-heading">
+          <thead>
+            <tr>
+              <th scope="col"><span class="wide-header-prefix">Sale </span>Voucher no.</th>
+              <th scope="col"><span class="wide-header-prefix">Sale voucher </span>Date</th>
+              <th scope="col" class="text-end">Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (voucher of product.saleVouchers; track voucher.id) {
+              <tr>
+                <td><a [routerLink]="['/admin/supplier-salevoucher-detail', voucher.id]">{{ voucher.id }}</a></td>
+                <td>{{ voucher.date | date:'dd MMM yyyy' }}</td>
+                <td class="text-end">{{ voucher.quantity }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="lookup-message">This product has no sale vouchers.</p>
+      }
+    </p-card>
+  }
+</main>
+
+<dialog #camera aria-labelledby="camera-heading" (cancel)="stopCamera()">
+  <div class="camera-heading">
+    <h2 id="camera-heading">Scan barcode</h2>
+    <button pButton type="button" icon="pi pi-times" aria-label="Close camera"
+      [text]="true" (click)="closeCamera(camera)"></button>
+  </div>
+  <video #preview autoplay muted playsinline></video>
+  <p class="lookup-message" role="status">{{ cameraStatus() }}</p>
+</dialog>

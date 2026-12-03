@@ -1,0 +1,114 @@
+:host {
+  --lookup-accent: #0f766e;
+  --lookup-tint: #edf7f5;
+  --lookup-border: #e1e8ef;
+  --lookup-muted: #526477;
+  --lookup-surface: #fff;
+  --lookup-text: #172635;
+  display: block;
+}
+
+:host-context(.app-dark-theme) {
+  --lookup-accent: #5eead4;
+  --lookup-tint: #172e2d;
+  --lookup-border: #343941;
+  --lookup-muted: #aeb8c5;
+  --lookup-surface: #15171a;
+  --lookup-text: #f8fafc;
+}
+
+.product-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; container-type: inline-size; }
+.lookup-heading, .camera-heading { display: flex; align-items: center; gap: .85rem; }
+.camera-heading { justify-content: space-between; }
+h1, h2 { margin: 0; color: var(--lookup-text); font-weight: 700; overflow-wrap: anywhere; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.15rem; }
+.lookup-heading p { margin: .25rem 0 0; color: var(--lookup-muted); }
+
+.barcode-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  border-radius: .7rem;
+  color: var(--lookup-accent);
+  background: var(--lookup-tint);
+}
+.barcode-icon i { font-size: 1.25rem; }
+
+.lookup-form { margin-top: 1.15rem; }
+.lookup-form label { display: block; margin-bottom: .35rem; font-weight: 600; }
+.lookup-controls { display: flex; flex-wrap: wrap; gap: .55rem; }
+.lookup-controls input { flex: 1 1 12rem; min-width: 0; max-width: 26rem; }
+.lookup-message { margin: .8rem 0 0; color: var(--lookup-muted); overflow-wrap: anywhere; }
+.lookup-message[role='alert'] { color: var(--p-red-500, #bd2424); }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  margin: 1rem 0 0;
+  gap: .65rem;
+}
+.detail-grid > div { border: 1px solid var(--lookup-border); border-radius: .55rem; padding: .65rem .8rem; }
+.detail-grid dt { color: var(--lookup-muted); font-size: .8rem; font-weight: 600; }
+.detail-grid dd { color: var(--lookup-text); font-weight: 650; margin: .15rem 0 0; overflow-wrap: anywhere; }
+.barcode-value, .voucher-table { font-variant-numeric: tabular-nums; }
+
+.voucher-table { width: 100%; margin-top: .8rem; }
+.voucher-table th, .voucher-table td { padding: .6rem .65rem; border-bottom: 1px solid var(--lookup-border); }
+.voucher-table th { background: var(--lookup-tint); color: var(--lookup-text); font-size: .85rem; }
+.voucher-table td { color: var(--lookup-text); }
+.voucher-table a { color: var(--lookup-accent); font-weight: 650; }
+
+dialog {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--lookup-border);
+  border-radius: .75rem;
+  color: var(--lookup-text);
+  background: var(--lookup-surface);
+}
+dialog::backdrop { background: rgb(15 23 42 / 65%); }
+video {
+  display: block;
+  width: 100%;
+  max-height: min(56dvh, 24rem);
+  margin-top: .65rem;
+  border-radius: .5rem;
+  object-fit: contain;
+  background: #0f172a;
+}
+
+@container (max-width: 40rem) {
+  .lookup-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lookup-controls input {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+    font-size: max(1rem, 16px);
+  }
+  .lookup-controls button { min-height: 44px; justify-content: center; }
+  .lookup-controls button:only-of-type { grid-column: 1 / -1; }
+
+  .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .detail-grid > div { padding: .55rem .6rem; }
+
+  .voucher-table { table-layout: fixed; }
+  .voucher-table th, .voucher-table td { padding: .4rem .35rem; overflow-wrap: anywhere; }
+  .voucher-table th:first-child { width: 38%; }
+  .voucher-table th:last-child { width: 20%; }
+  .voucher-table td:first-child { padding-block: 0; }
+  .voucher-table a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; max-width: 100%; }
+  .wide-header-prefix { display: none; }
+}
+
+@container (max-width: 23rem) {
+  .detail-grid > div:nth-child(-n + 2) { grid-column: 1 / -1; }
+}
+
+@media (pointer: coarse) {
+  .camera-heading button { min-width: 44px; min-height: 44px; }
+}

@@ -1,5 +1,5 @@
 
-import { Component, signal } from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, signal, viewChildren } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -21,6 +21,8 @@ templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
+  private readonly parcelTables = viewChildren('parcelTable', { read: ElementRef<HTMLElement> });
+
   data = signal<AdminDashboardResponse | null>(null);
   date = new Date();
   
@@ -50,8 +52,50 @@ export class Dashboard {
   constructor(private dashboardService:DashboardService,
       private loaderService:LoaderService)
     {
+      afterRenderEffect((onCleanup) => {
+        const dashboard = this.data();
+        const parcelTables = this.parcelTables();
+        if (!dashboard) return;
+
+        const stopWatching = parcelTables.map(({ nativeElement }) => this.limitVisibleParcelRows(nativeElement));
+        onCleanup(() => stopWatching.forEach(stop => stop?.()));
+      });
+
       this.loadDashboard();
     }
+
+  private limitVisibleParcelRows(host: HTMLElement): (() => void) | undefined {
+    const container = host.querySelector<HTMLElement>('.p-datatable-table-container');
+    const table = container?.querySelector('table');
+    const rows = table?.tBodies[0]?.rows;
+    const lastVisibleRow = rows?.[4];
+
+    if (!container || !table || !lastVisibleRow || !rows?.[5]) {
+      container?.style.removeProperty('max-height');
+      return;
+    }
+
+    const updateHeight = () => {
+      const visibleHeight =
+        lastVisibleRow.getBoundingClientRect().bottom - table.getBoundingClientRect().top;
+      // Keep the fifth row visible when narrow screens also need a horizontal scrollbar.
+      const horizontalScrollbarHeight = container.offsetHeight - container.clientHeight;
+      container.style.maxHeight = `${visibleHeight + horizontalScrollbarHeight}px`;
+    };
+
+    updateHeight();
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(updateHeight);
+    });
+    observer.observe(container);
+    observer.observe(table);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }
 
     loadDashboard()
     {

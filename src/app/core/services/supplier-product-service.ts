@@ -8,6 +8,7 @@ import { TableDataRequest } from '../../model/request/table-datafilter-request.m
 import { SupplierProductRequest } from '../../model/request/product/supplier-product-request.model';
 import { ApiResponse } from '../../config/api.response';
 import { SupplierProductPriceHistoryDto } from '../../model/dto/supplier-product-price-history.model';
+import { ProductBarcodeLookup } from '../../model/response/product-barcode-lookup.model';
 
 
 @Injectable({
@@ -45,6 +46,12 @@ export class SupplierProductService {
   // 🔍 GET BY ID
   getProductViewById(id: string): Observable<SupplierProductDto> {
     return this.http.get<SupplierProductDto>(`${this.baseUrl}/product-view/${id}`);
+  }
+
+  getByBarcode(barcode: string): Observable<ProductBarcodeLookup | null> {
+    return this.http.get<ProductBarcodeLookup | null>(`${this.baseUrl}/barcode-lookup`, {
+      params: { barcode },
+    });
   }
 
   getCode(): Observable<any> {

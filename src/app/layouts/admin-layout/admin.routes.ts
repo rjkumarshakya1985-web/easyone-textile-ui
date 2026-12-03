@@ -12,6 +12,12 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/dashboard/dashboard').then(c => c.Dashboard)
   },
+  {
+    path: 'product-detail',
+    canActivate: [roleGuard('SuperAdmin')],
+    loadComponent: () =>
+      import('./pages/products/product-detail/product-detail').then(c => c.ProductDetail)
+  },
 
   // =========================
   // GST

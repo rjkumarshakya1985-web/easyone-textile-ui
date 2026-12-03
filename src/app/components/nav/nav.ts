@@ -161,6 +161,11 @@ export class Nav implements OnInit, OnDestroy {
         routerLink: ['/admin/dashboard']
       },
       {
+        label: 'Product Detail',
+        icon: 'pi pi-fw pi-barcode',
+        routerLink: ['/admin/product-detail']
+      },
+      {
         label: 'GST Rules',
         icon: 'pi pi-fw pi-book',
         routerLink: ['/admin/gstrule']
@@ -326,6 +331,7 @@ export class Nav implements OnInit, OnDestroy {
     const route = Array.isArray(item.routerLink) ? item.routerLink[0] : item.routerLink;
     const routeKeyMap: Record<string, string> = {
       '/admin/dashboard': 'admin.dashboard',
+      '/admin/product-detail': 'admin.product-detail',
       '/admin/gstrule': 'admin.gstrule',
       '/admin/hsncodes': 'admin.hsncodes',
       '/admin/transports': 'admin.transports',
