@@ -7,28 +7,23 @@
   margin-bottom: 10px;
 }
 
-:host ::ng-deep .status-filter-select,
-:host ::ng-deep .status-filter-select .p-select {
-  width: 100%;
+:host ::ng-deep .status-filter-select {
   min-width: 220px;
 }
 
-:host ::ng-deep .p-datatable-filter-overlay .p-column-filter-element,
-:host ::ng-deep .p-datatable-filter-overlay .status-filter-select {
+:host ::ng-deep .p-datatable-filter-overlay :is(.p-column-filter-element, .status-filter-select) {
   display: flex;
   width: 100% !important;
 }
 
-:host ::ng-deep .p-datatable thead > tr > th:first-child,
-:host ::ng-deep .p-datatable tbody > tr > td:first-child {
+:host ::ng-deep .p-datatable tr > :is(th, td):first-child {
   width: 52px;
   min-width: 52px;
   text-align: center;
   vertical-align: middle;
 }
 
-:host ::ng-deep .p-datatable thead > tr > th:first-child > .flex,
-:host ::ng-deep .p-datatable tbody > tr > td:first-child {
+:host ::ng-deep .p-datatable :is(tr > th:first-child > .flex, tr > td:first-child) {
   justify-content: center !important;
 }
 
@@ -52,7 +47,7 @@
 .mobile-list-controls,
 .mobile-voucher-list { display: none; }
 .app-search-field { position: relative; width: 100%; }
-.app-search-field p-floatlabel, .app-search-field .p-floatlabel { display: block; width: 100%; }
+.app-search-field p-floatlabel { display: block; width: 100%; }
 .app-search-field > .pi-search { position: absolute; z-index: 2; top: 50%; left: 0.8rem; color: #64748b; font-size: 0.9rem; transform: translateY(-50%); pointer-events: none; }
 .app-search-input { width: 100%; height: 42px; padding-left: 2.35rem !important; border-color: #cbd5e1; border-radius: 7px; }
 .app-search-field label { margin-left: 1.55rem; }
@@ -68,12 +63,9 @@
 .pagination-icon-btn:hover:not(:disabled) { border-color: #3b2a7a !important; color: #3b2a7a !important; background: #f1eefb !important; }
 .pagination-page { min-width: 96px; color: #111827; font-size: 0.84rem; font-weight: 700; text-align: center; }
 
-:host ::ng-deep .p-datatable thead > tr > th > .flex { width: 100%; min-height: 32px; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 0.4rem !important; white-space: nowrap; }
-:host ::ng-deep .p-datatable .p-sortable-column-icon { width: 14px; height: 14px; margin: 0; color: #64748b; }
-:host ::ng-deep .p-datatable thead > tr > th > .flex p-columnfilter,
-:host ::ng-deep .p-datatable thead > tr > th > .flex .p-column-filter { display: inline-flex; align-items: center; margin-left: auto; }
-:host ::ng-deep .p-datatable .p-column-filter-menu-button { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: #64748b; }
-:host ::ng-deep .p-datatable .p-column-filter-menu-button:hover { color: #3b2a7a; background: #f1eefb; }
+:host ::ng-deep .p-datatable th > .flex { min-height: 32px; }
+:host ::ng-deep .p-datatable .p-sortable-column-icon { width: 14px; height: 14px; }
+:host ::ng-deep .p-datatable .p-column-filter-menu-button { width: 30px; height: 30px; border-radius: 6px; }
 
 @media (max-width: 900px) {
   .list-controls {
@@ -107,6 +99,9 @@
     display: inline-flex;
     flex: 0 0 auto;
     height: 38px;
+  }
+
+  .mobile-search-btn, .voucher-view-btn {
     border: 0 !important;
     border-radius: 7px !important;
     color: #fff !important;
@@ -163,7 +158,7 @@
   }
 
   .mobile-record-count { font-size: .82rem; }
-  .mobile-pagination .pagination-icon-btn { width: 44px; height: 44px; }
+  .mobile-pagination .pagination-icon-btn { width: 44px !important; height: 44px !important; }
   .mobile-pagination .pagination-page { min-width: 0; color: inherit; }
 
   .mobile-voucher-list {
@@ -275,10 +270,6 @@
   .voucher-view-btn {
     width: 100%;
     height: 34px;
-    border: 0 !important;
-    border-radius: 7px !important;
-    color: #fff !important;
-    background: var(--primary-color) !important;
   }
 
   .mobile-empty-state,
@@ -296,10 +287,7 @@
 
 }
 
-:host-context(.app-dark-theme) .mobile-voucher-card,
-:host-context(.app-dark-theme) .voucher-products,
-:host-context(.app-dark-theme) .mobile-empty-state,
-:host-context(.app-dark-theme) .mobile-loading-state {
+:host-context(.app-dark-theme) :is(.mobile-voucher-card, .voucher-products, .mobile-empty-state, .mobile-loading-state) {
   border-color: #313942;
   background: #15181c;
 }
