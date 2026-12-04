@@ -45,7 +45,36 @@
 
     </div>
 
-    <div class="mobile-voucher-list">
+    <div class="mobile-list-controls">
+      <div class="mobile-list-filters">
+        <label>
+          <span>Status</span>
+          <select [ngModel]="mobileStatus" (ngModelChange)="onMobileStatusChange($event)">
+            <option [ngValue]="null">All statuses</option>
+            <option *ngFor="let status of parcelStatusList" [ngValue]="status.value">{{ status.label }}</option>
+          </select>
+        </label>
+        <label>
+          <span>Rows per page</span>
+          <select [ngModel]="mobilePageSize" (ngModelChange)="onMobilePageSizeChange($event)">
+            <option *ngFor="let size of pageSizes" [ngValue]="size">{{ size }}</option>
+          </select>
+        </label>
+      </div>
+
+      <nav class="mobile-pagination" aria-label="Sale voucher pagination">
+        <span class="mobile-record-count">{{ mobileResult().totalRows }} records</span>
+        <div class="pagination-nav">
+          <button pButton type="button" icon="pi pi-angle-left" class="pagination-icon-btn" aria-label="Previous page"
+            [disabled]="mobileLoading() || mobilePageIndex === 0" (click)="onMobilePageChange(mobilePageIndex - 1)"></button>
+          <span class="pagination-page" aria-live="polite">Page {{ mobilePageIndex + 1 }} of {{ mobilePageCount() }}</span>
+          <button pButton type="button" icon="pi pi-angle-right" class="pagination-icon-btn" aria-label="Next page"
+            [disabled]="mobileLoading() || mobilePageIndex + 1 >= mobilePageCount()" (click)="onMobilePageChange(mobilePageIndex + 1)"></button>
+        </div>
+      </nav>
+    </div>
+
+    <div class="mobile-voucher-list" [attr.aria-busy]="mobileLoading()">
       <article class="mobile-voucher-card" *ngFor="let row of mobileResult().result">
         <div class="voucher-card-head">
           <div>
@@ -125,14 +154,14 @@
         </ng-container>
       </article>
 
-      <div class="mobile-empty-state" *ngIf="!mobileResult().result.length && !mobileLoading">
+      <div class="mobile-empty-state" *ngIf="!mobileResult().result.length && !mobileLoading()">
         <i class="pi pi-inbox"></i>
         <span>No records found</span>
       </div>
 
-      <div class="mobile-loading-state" *ngIf="mobileLoading">
+      <div class="mobile-loading-state" *ngIf="mobileLoading()">
         <i class="pi pi-spin pi-spinner"></i>
-        <span>Loading more...</span>
+        <span>Loading sale vouchers...</span>
       </div>
     </div>
 

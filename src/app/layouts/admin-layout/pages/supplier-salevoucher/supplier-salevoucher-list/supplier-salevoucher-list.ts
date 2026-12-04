@@ -1,5 +1,6 @@
 
-import { Component, HostListener, signal, ViewChild } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, signal, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Table, TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
@@ -9,7 +10,7 @@ import { ToolbarModule } from 'primeng/toolbar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService, MenuItem } from 'primeng/api';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounce, finalize, map, merge, of, Subject, Subscription, timer } from 'rxjs';
 import { TableDataRequest } from '../../../../../model/request/table-datafilter-request.model';
 import { PanelModule } from 'primeng/panel';
 import { ButtonGroupModule } from 'primeng/buttongroup';
@@ -113,20 +114,13 @@ export class SupplierSalevoucherList {
     });
   }
 
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
-    if (!this.isMobileView() || this.mobileLoading || !this.hasMoreMobileData()) {
-      return;
+  @HostListener('window:resize')
+  onViewportResize(): void {
+    const isMobile = this.isMobileView();
+    if (isMobile && !this.mobileViewActive) {
+      this.resetMobileList();
     }
-
-    const threshold = 220;
-    const position = window.innerHeight + window.scrollY;
-    const height = document.documentElement.scrollHeight;
-
-    if (position >= height - threshold) {
-      this.mobilePageIndex += 1;
-      this.loadMobileData(false);
-    }
+    this.mobileViewActive = isMobile;
   }
 
   applyStatusFilter(value: number, filterCallback: (value: number) => void): void {
@@ -150,7 +144,13 @@ export class SupplierSalevoucherList {
   mobileProductCache = signal<Record<number, SaleVoucherMobileProductResponse[]>>({});
   mobilePageIndex = 0;
   mobilePageSize = 10;
-  mobileLoading = false;
+  readonly mobileLoading = signal(false);
+  readonly pageSizes = [5, 10, 30, 50, 100, 200];
+  private readonly destroyRef = inject(DestroyRef);
+  private mobileRequest?: Subscription;
+  private mobileViewActive = false;
+  private mobileSearch = '';
+  private readonly submittedSearch = new Subject<void>();
 
   pageSize = PAGE_PAGE;
   pageindex = signal(0);
@@ -188,7 +188,6 @@ clear(table: any) {
   this.searchControl.setValue('');  
   this.pageindex.set(0);
   table.clear();
-  this.loadMobileData(true);
 }
 
 onLazyLoad(event: any) {
@@ -241,7 +240,9 @@ onLazyLoad(event: any) {
 
   this.filters = request.filters || {}
   this.loadTableDataFromLazy(request);
-  this.loadMobileData(true);
+  if (this.isMobileView()) {
+    this.resetMobileList();
+  }
 }
 
 getFilterValue(filters: any, field: string): string {
@@ -265,40 +266,40 @@ getFilterValue(filters: any, field: string): string {
   });
 }
 
-loadMobileData(reset = true) {
-  if (reset) {
+  private resetMobileList(search = this.searchControl.value || ''): void {
+    this.mobileSearch = search;
     this.mobilePageIndex = 0;
+    this.mobileResult.set({ totalRows: 0, result: [] });
     this.expandedMobileIds.set(new Set<number>());
-    this.mobileProductLoadingIds.set(new Set<number>());
     this.mobileProductCache.set({});
+    this.loadMobilePage(0);
   }
 
-  this.mobileLoading = true;
+  private loadMobilePage(pageIndex: number): void {
+    this.mobileRequest?.unsubscribe();
+    this.mobileLoading.set(true);
 
-  const req: TableDataRequest = {
-    pageIndex: this.mobilePageIndex,
-    pageSize: this.mobilePageSize,
-    search: this.searchControl.value || '',
-    sortField: '',
-    sortOrder: -1,
-    filters: Object.keys(this.filters).length ? this.filters : undefined
-  };
+    const request: TableDataRequest = {
+      pageIndex,
+      pageSize: this.mobilePageSize,
+      search: this.mobileSearch,
+      sortField: '',
+      sortOrder: -1,
+      filters: Object.keys(this.filters).length ? this.filters : undefined,
+    };
 
-  this.saleVoucherService.getMobileList(req).subscribe({
-    next: res => {
-      this.mobileResult.set({
-        totalRows: res.totalRows,
-        result: reset ? res.result : [...this.mobileResult().result, ...res.result]
-      });
-    },
-    complete: () => {
-      this.mobileLoading = false;
-    },
-    error: () => {
-      this.mobileLoading = false;
-    }
-  });
-}
+    this.mobileRequest = this.saleVoucherService.getMobileList(request).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.mobileLoading.set(false)),
+    ).subscribe({
+      next: result => {
+        this.mobilePageIndex = pageIndex;
+        this.expandedMobileIds.set(new Set<number>());
+        this.mobileResult.set(result);
+      },
+      error: () => {}, // The HTTP interceptor displays the error.
+    });
+  }
 
 
   constructor(private fb: FormBuilder,
@@ -309,24 +310,13 @@ loadMobileData(reset = true) {
   ) {}
 
   ngOnInit() {
+    this.mobileViewActive = this.isMobileView();
     this.applyDashboardStatusFilter();
     this.setupSearch();
     this.loadTableData();
-    if (this.isMobileView()) {
-      this.loadMobileData(true);
-    }
-    this.pageSizeItems = [
-            {
-                 items: [
-                         { label: '5',  command: () => this.onPageSizeChange(5) },
-                         { label: '10', command: () => this.onPageSizeChange(10) },
-                         { label: '30', command: () => this.onPageSizeChange(30) },
-                         { label: '50', command: () => this.onPageSizeChange(50) },
-                         { label: '100', command: () => this.onPageSizeChange(100) },
-                         { label: '200', command: () => this.onPageSizeChange(200) },
-                        ]
-            }
-        ];
+    this.pageSizeItems = [{
+      items: this.pageSizes.map(size => ({ label: size.toString(), command: () => this.onPageSizeChange(size) })),
+    }];
 
     this.lrForm = this.fb.group({
      id:[null,Validators.required],
@@ -362,12 +352,16 @@ onPageSizeChange(size: number) {
   // SEARCH
   // -----------------------------
   setupSearch() {
-    this.searchControl.valueChanges
-      .pipe(debounceTime(500), distinctUntilChanged())
-      .subscribe(value => {
+    merge(
+      this.searchControl.valueChanges.pipe(map(() => false)),
+      this.submittedSearch.pipe(map(() => true)),
+    ).pipe(
+      debounce(immediate => immediate ? of(null) : timer(500)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => {
         this.pageindex.set(0);
-        this.loadTableData(value || '');
-      });
+        this.loadTableData(this.searchControl.value || '');
+    });
   }
 
   // -----------------------------
@@ -396,21 +390,44 @@ onPageSizeChange(size: number) {
     });
 
     if (this.isMobileView()) {
-      this.loadMobileData(true);
+      this.resetMobileList(search);
     }
   }
 
   applySearch(): void {
-    this.pageindex.set(0);
-    this.loadTableData(this.searchControl.value || '');
+    this.submittedSearch.next();
   }
 
   isMobileView(): boolean {
     return typeof window !== 'undefined' && window.innerWidth <= 768;
   }
 
-  hasMoreMobileData(): boolean {
-    return this.mobileResult().result.length < this.mobileResult().totalRows;
+  get mobileStatus(): number | null {
+    return this.filters['parcelStatus'] ? Number(this.filters['parcelStatus']) : null;
+  }
+
+  onMobileStatusChange(status: number | null): void {
+    this.filters = { ...this.filters, parcelStatus: status?.toString() ?? null };
+    this.tableFilters = {
+      ...this.tableFilters,
+      parcelStatus: [{ value: status, matchMode: 'equals', operator: 'and' }],
+    };
+    this.applySearch();
+  }
+
+  onMobilePageSizeChange(size: number): void {
+    this.mobilePageSize = size;
+    this.resetMobileList(this.mobileSearch);
+  }
+
+  mobilePageCount(): number {
+    return Math.max(1, Math.ceil(this.mobileResult().totalRows / this.mobilePageSize));
+  }
+
+  onMobilePageChange(pageIndex: number): void {
+    if (!this.mobileLoading() && pageIndex >= 0 && pageIndex < this.mobilePageCount()) {
+      this.loadMobilePage(pageIndex);
+    }
   }
 
   isMobileExpanded(row: SaleVoucherMobileResponse): boolean {
