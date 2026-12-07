@@ -2490,6 +2490,7 @@ body.app-dark-theme .p-datatable tbody > tr:hover > td.action-column {
   --export-pdf-bg: #faecef;
   color: var(--export-text);
   border-radius: 1rem;
+  overflow: hidden;
 }
 
 .app-dark-theme .p-dialog.list-export-dialog {
@@ -2502,6 +2503,7 @@ body.app-dark-theme .p-datatable tbody > tr:hover > td.action-column {
   --export-icon-bg: #20443d;
   --export-pdf-ink: #ffb0b8;
   --export-pdf-bg: #47292f;
+  color-scheme: dark;
 }
 
 .list-export-dialog .p-dialog-header {
