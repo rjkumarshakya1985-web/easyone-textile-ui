@@ -5,7 +5,7 @@
 
   <div class="p-toolbar-group-right">
     <p-button label="Add Supplier" class="p-button-sm mr-2"  variant="text" [raised]="true" icon="pi pi-plus" (click)="goToAddSupplier()"/>
-    <p-button label="Export" variant="text" icon="pi pi-file-export" [raised]="true" severity="secondary" />
+    <app-list-export [config]="listExport" />
   </div>
 </p-toolbar>
 
@@ -73,10 +73,10 @@
                     </p-columnFilter>
                 </div>
              </th>
-             <th pSortableColumn="agent">
+             <th pSortableColumn="agentName">
                   <div  class="flex align-items-center gap-2">
                       <span class="header-title">Agent</span>&nbsp;
-                     <p-sortIcon field="agent"></p-sortIcon>
+                     <p-sortIcon field="agentName"></p-sortIcon>
                        <p-columnFilter 
                          type="text"
                          field="agent"
@@ -108,10 +108,8 @@
                         <p-sortIcon field="userName" />
                     </div>
         </th>
-         <th pSortableColumn="password">
-                    <div class="flex items-center gap-2">Password
-                        <p-sortIcon field="password" />
-                    </div>
+         <th>
+                    <div class="flex items-center gap-2">Password</div>
         </th>
         <th pSortableColumn="address">
                     <div class="flex items-center gap-2">Address

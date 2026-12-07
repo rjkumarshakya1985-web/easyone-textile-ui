@@ -4,7 +4,7 @@
   </div>
   <div class="p-toolbar-group-right">
     <p-button label="Add SaleVoucher" class="p-button-sm mr-2" (click)="add()"  variant="text" [raised]="true" icon="pi pi-plus"/>
-    <p-button label="Export" variant="text" icon="pi pi-file-export" [raised]="true" severity="secondary" />
+    <app-list-export [config]="listExport" />
   </div>
 </p-toolbar>
 
@@ -279,10 +279,9 @@
               </div>
            </th>
          
-           <th pSortableColumn="product">
+           <th>
            <div class="flex align-items-center gap-2">
              <span>Products</span>
-             <p-sortIcon field="product"></p-sortIcon>
                <p-columnFilter 
                   type="text"
                   field="product"

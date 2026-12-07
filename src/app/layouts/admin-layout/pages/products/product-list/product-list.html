@@ -4,7 +4,7 @@
   </div>
   <div class="p-toolbar-group-right">
     <p-button label="Add Product" class="p-button-sm mr-2"  variant="text" [raised]="true" icon="pi pi-plus" (click)="goToAddProduct()"/>
-    <p-button label="Export" variant="text" icon="pi pi-file-export" [raised]="true" severity="secondary" />
+    <app-list-export [config]="listExport" />
   </div>
 </p-toolbar>
 

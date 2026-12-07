@@ -1,7 +1,7 @@
 
 import { Component, DestroyRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { Table, TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -32,12 +32,14 @@ import { LoaderService } from '../../../../../core/services/loader.service';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
+import { ListExport, ListExportConfig } from '../../../../../components/list-export/list-export';
 
 @Component({
   selector: 'app-supplier-salevoucher-list',
   standalone: true,
   providers: [ConfirmationService],
   imports: [
+    ListExport,
    CommonModule,FormsModule,
     PanelModule,
     ButtonGroupModule,
@@ -64,6 +66,27 @@ import { InputTextModule } from 'primeng/inputtext';
   styleUrl: './supplier-salevoucher-list.css',
 })
 export class SupplierSalevoucherList {
+  readonly listExport: ListExportConfig<SaleVoucherTableResponse> = {
+    title: 'Supplier Sale Vouchers',
+    fileName: 'supplier-sale-vouchers',
+    query: () => this.tableRequest(undefined, this.isMobileView()),
+    load: request => this.saleVoucherService.getTableData(request),
+    columns: [
+      { label: 'Voucher No.', value: row => row.id },
+      { label: 'Date', value: row => formatDate(row.date, 'dd/MM/yyyy', 'en-US') },
+      { label: 'Department', value: row => row.departmentName },
+      { label: 'Supplier Name', value: row => row.supplierName },
+      { label: 'Bill No.', value: row => row.billNumber },
+      { label: 'Products', value: row => row.productDetails },
+      { label: 'Transport', value: row => row.tranportName },
+      { label: 'Status', value: row => Helper.getParcelStatusText(row.parcelStatus) },
+      { label: 'Status Date', value: row => row.statusDate ? formatDate(row.statusDate, 'dd/MM/yyyy', 'en-US') : '' },
+      { label: 'LR No.', value: row => row.lrNumber },
+      { label: 'LR Date', value: row => row.lrDate ? formatDate(row.lrDate, 'dd/MM/yyyy', 'en-US') : '' },
+      { label: 'Exported', value: row => row.isExported ? 'Yes' : 'No' },
+    ],
+  };
+
   lrForm!: FormGroup;
   statusForm!: FormGroup;
   dialogHeader:string="Add LR"
@@ -218,31 +241,19 @@ onLazyLoad(event: any) {
 
   
   this.pageindex.set(0);
-  const request: TableDataRequest = {
-    pageIndex: this.pageindex(),
-    pageSize: this.pageSize,
-    search: this.searchControl.value || '',
-    sortField: this.sortField,
-    sortOrder: this.sortOrder,
-    filters: {
-        saleVoucherNumber: this.getFilterValue(filters, 'saleVoucherNumber'),
-        supplierName: this.getFilterValue(filters, 'supplierName'),
-        tranportName: this.getFilterValue(filters, 'tranportName'),
-        parcelStatus: this.getFilterValue(filters, 'parcelStatus'),
-        billNumber: this.getFilterValue(filters,'billNumber'),
-        department: this.getFilterValue(filters,'department'),
-        product: this.getFilterValue(filters,'product'),
-        export:this.getFilterValue(filters,'export'),
-        fromDate: fromDate,
-        toDate: toDate
-     }
+  this.filters = {
+    saleVoucherNumber: this.getFilterValue(filters, 'saleVoucherNumber'),
+    supplierName: this.getFilterValue(filters, 'supplierName'),
+    tranportName: this.getFilterValue(filters, 'tranportName'),
+    parcelStatus: this.getFilterValue(filters, 'parcelStatus'),
+    billNumber: this.getFilterValue(filters, 'billNumber'),
+    department: this.getFilterValue(filters, 'department'),
+    product: this.getFilterValue(filters, 'product'),
+    export: this.getFilterValue(filters, 'export'),
+    fromDate,
+    toDate
   };
-
-  this.filters = request.filters || {}
-  this.loadTableDataFromLazy(request);
-  if (this.isMobileView()) {
-    this.resetMobileList();
-  }
+  this.loadTableData(this.searchControl.value || '');
 }
 
 getFilterValue(filters: any, field: string): string {
@@ -255,7 +266,7 @@ getFilterValue(filters: any, field: string): string {
   return val.toString(); // 🔥 convert to string
 }
 
-  loadTableDataFromLazy(req: TableDataRequest) {
+  private fetchTableData(req: TableDataRequest) {
   this.loader.show();
 
   this.saleVoucherService.getTableData(req).subscribe({
@@ -280,12 +291,9 @@ getFilterValue(filters: any, field: string): string {
     this.mobileLoading.set(true);
 
     const request: TableDataRequest = {
+      ...this.tableRequest(this.mobileSearch, true),
       pageIndex,
       pageSize: this.mobilePageSize,
-      search: this.mobileSearch,
-      sortField: '',
-      sortOrder: -1,
-      filters: Object.keys(this.filters).length ? this.filters : undefined,
     };
 
     this.mobileRequest = this.saleVoucherService.getMobileList(request).pipe(
@@ -368,30 +376,21 @@ onPageSizeChange(size: number) {
   // LOAD TABLE
   // -----------------------------
   loadTableData(search: string = '') {
-  
-    this.loader.show();
-    const req: TableDataRequest = {
-      pageIndex: this.pageindex(),
-      pageSize: this.pageSize,
-      search,
-      sortField: this.sortField,
-      sortOrder: this.sortOrder,
-      filters: Object.keys(this.filters).length 
-  ? this.filters 
-  : undefined
-    };
-
-    this.saleVoucherService.getTableData(req).subscribe({
-      next: res => this.tblResult.set(res),
-      complete: () => {
-     
-      this.loader.hide();
-      }
-    });
-
+    this.fetchTableData(this.tableRequest(search));
     if (this.isMobileView()) {
       this.resetMobileList(search);
     }
+  }
+
+  private tableRequest(search = this.searchControl.value || '', mobile = false): TableDataRequest {
+    return {
+      pageIndex: this.pageindex(),
+      pageSize: this.pageSize,
+      search,
+      sortField: mobile ? '' : this.sortField,
+      sortOrder: mobile ? -1 : this.sortOrder,
+      filters: Object.keys(this.filters).length ? this.filters : undefined,
+    };
   }
 
   applySearch(): void {

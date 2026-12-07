@@ -1,0 +1,55 @@
+<p-button label="Export" type="button" variant="text" icon="pi pi-file-export"
+  [raised]="true" severity="secondary" (onClick)="open()" />
+
+<p-dialog #exportDialog styleClass="list-export-dialog" [visible]="visible()"
+  (visibleChange)="visible.set($event)" [modal]="true" [draggable]="false" [resizable]="false"
+  [closable]="!exporting()" [closeOnEscape]="!exporting()" appendTo="body"
+  [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }">
+  <ng-template #header>
+    <div class="export-heading">
+      <span class="export-heading-icon" aria-hidden="true"><i class="pi pi-file-export"></i></span>
+      <h2 [id]="exportDialog.ariaLabelledBy">Export {{ config().title }}</h2>
+    </div>
+  </ng-template>
+
+  <fieldset class="export-formats" [disabled]="exporting()">
+    <legend>File format</legend>
+    <div class="export-format-options">
+      @for (option of formats; track option.value) {
+        <label class="export-format">
+          <input type="radio" [name]="config().fileName + '-export-format'" [value]="option.value"
+            [checked]="format() === option.value" (change)="format.set(option.value)" />
+          <span class="export-format-icon" [class.pdf-icon]="option.value === 'pdf'" aria-hidden="true">
+            <i class="pi" [class]="option.icon"></i>
+          </span>
+          <span class="export-format-label">
+            <strong>{{ option.label }}</strong>
+            <small>.{{ option.value }}</small>
+          </span>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="export-summary">
+    <i class="pi pi-filter" aria-hidden="true"></i>
+    <p>
+      <strong>Up to {{ limit | number }} matching records</strong>
+      <span>Uses your current search, filters, and sort order.</span>
+    </p>
+  </div>
+
+  @if (feedback()) {
+    <p class="export-feedback" role="status">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      {{ feedback() }}
+    </p>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cancel" type="button" severity="secondary" [disabled]="exporting()"
+      (onClick)="visible.set(false)" />
+    <p-button label="Confirm Export" type="button" icon="pi pi-download"
+      [loading]="exporting()" (onClick)="confirm()" />
+  </ng-template>
+</p-dialog>

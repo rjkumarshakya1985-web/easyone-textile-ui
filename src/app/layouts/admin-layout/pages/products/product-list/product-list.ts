@@ -26,12 +26,14 @@ import { PAGE_PAGE } from '../../../../../config/api.config';
 import { LoaderService } from '../../../../../core/services/loader.service';
 import { Dialog } from 'primeng/dialog';
 import { SupplierProductPriceHistoryDto } from '../../../../../model/dto/supplier-product-price-history.model';
+import { ListExport, ListExportConfig } from '../../../../../components/list-export/list-export';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
   providers: [ConfirmationService],
   imports: [
+    ListExport,
    CommonModule,
     PanelModule,
     ButtonGroupModule,
@@ -53,6 +55,24 @@ import { SupplierProductPriceHistoryDto } from '../../../../../model/dto/supplie
   styleUrl: './product-list.css'
 })
 export class ProductList {
+  readonly listExport: ListExportConfig<SupplierProductDto> = {
+    title: 'Supplier Products',
+    fileName: 'supplier-products',
+    query: () => this.tableRequest(),
+    load: request => this.supplierProductService.getTableData(request),
+    columns: [
+      { label: 'Barcode', value: row => row.barcode },
+      { label: 'Product Name', value: row => row.name },
+      { label: 'Category', value: row => row.stockGroupName },
+      { label: 'Supplier Name', value: row => row.supplierName },
+      { label: 'Purchase Rate', value: row => row.purchaseRate },
+      { label: 'Wholesale Rate', value: row => row.wholeSaleRate },
+      { label: 'Retail Rate', value: row => row.retailPrice },
+      { label: 'MRP', value: row => row.mrpRate },
+      { label: 'Status', value: row => row.isActive ? 'Active' : 'Inactive' },
+    ],
+  };
+
   pageSizeItems: MenuItem[] | undefined;
   sortField: string = '';
   sortOrder: number = 1; // 1 = ASC, -1 = DESC
@@ -129,21 +149,18 @@ export class ProductList {
   // LOAD TABLE
   // -----------------------------
   loadTableData(search: string = '') {
-    
-   const req: TableDataRequest = {
+    this.fetchTableData(this.tableRequest(search));
+  }
+
+  private tableRequest(search = this.searchControl.value || ''): TableDataRequest {
+    return {
       pageIndex: this.pageindex(),
       pageSize: this.pageSize,
       search,
       sortField: this.sortField,
       sortOrder: this.sortOrder,
-      filters: this.currentFilters()
+      filters: this.currentFilters(),
     };
-
-    this.loader.show();
-    this.supplierProductService.getTableData(req).subscribe({
-      next: res => this.tblResult.set(res),
-      complete: () => this.loader.hide()
-    });
   }
 
   applySearch(): void {
@@ -181,8 +198,8 @@ export class ProductList {
     this.expandedProductIds.set(next);
   }
 
-  private currentFilters(extraFilters: { [key: string]: string | null } = this.filters): { [key: string]: string | null } | undefined {
-    const filters = { ...extraFilters };
+  private currentFilters(): { [key: string]: string | null } | undefined {
+    const filters = { ...this.filters };
 
     if (this.statusFilter === 'active') {
       filters['isActive'] = 'true';
@@ -348,23 +365,13 @@ export class ProductList {
   const filters = event.filters;
 
   this.pageindex.set(0);
-  const request: TableDataRequest = {
-    pageIndex: this.pageindex(),
-    pageSize: this.pageSize,
-    search: this.searchControl.value || '',
-    sortField: this.sortField,
-    sortOrder: this.sortOrder,
-    filters: {
-     name: this.getFilterValue(filters, 'name'),
-     printName: this.getFilterValue(filters, 'printName'),
-     barcode: this.getFilterValue(filters, 'barcode'),
-     supplierName :this.getFilterValue(filters,'supplierName')
-    }
+  this.filters = {
+    name: this.getFilterValue(filters, 'name'),
+    printName: this.getFilterValue(filters, 'printName'),
+    barcode: this.getFilterValue(filters, 'barcode'),
+    supplierName: this.getFilterValue(filters, 'supplierName')
   };
-
-  this.filters = request.filters || {}
-  request.filters = this.currentFilters(request.filters);
-  this.loadTableDataFromLazy(request);
+  this.loadTableData(this.searchControl.value || '');
   }
 
   getFilterValue(filters: any, field: string): string {
@@ -377,7 +384,7 @@ export class ProductList {
   return val.toString(); // 🔥 convert to string
 }
 
-loadTableDataFromLazy(req: TableDataRequest) {
+private fetchTableData(req: TableDataRequest) {
   this.loader.show();
 
   this.supplierProductService.getTableData(req).subscribe({

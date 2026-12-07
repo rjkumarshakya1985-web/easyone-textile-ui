@@ -23,12 +23,14 @@ import { Menu } from 'primeng/menu';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { PAGE_PAGE } from '../../../../../config/api.config';
 import { LoaderService } from '../../../../../core/services/loader.service';
+import { ListExport, ListExportConfig } from '../../../../../components/list-export/list-export';
 
 @Component({
   selector: 'app-supplier-list',
   standalone: true,
   providers: [ConfirmationService],  
   imports: [
+    ListExport,
     CommonModule,
     PanelModule,
     ButtonGroupModule,
@@ -50,6 +52,24 @@ import { LoaderService } from '../../../../../core/services/loader.service';
   styleUrl: './supplier-list.css',
 })
 export class SupplierList {
+  readonly listExport: ListExportConfig<SupplierTableResponse> = {
+    title: 'Suppliers',
+    fileName: 'suppliers',
+    query: () => this.tableRequest(),
+    load: request => this.supplierService.getSupplierTableData(request),
+    columns: [
+      { label: 'Code', value: row => row.code },
+      { label: 'Supplier Name', value: row => row.name },
+      { label: 'Agent', value: row => row.agentName },
+      { label: 'GSTIN', value: row => row.gstIn },
+      { label: 'User Name', value: row => row.userName },
+      { label: 'State', value: row => row.state },
+      { label: 'City', value: row => row.city },
+      { label: 'Address', value: row => row.address },
+      { label: 'Status', value: row => row.isActive ? 'Active' : 'Inactive' },
+    ],
+  };
+
   pageSizeItems: MenuItem[] | undefined;
   sortField: string = '';
   sortOrder: number = 1; // 1 = ASC, -1 = DESC
@@ -112,27 +132,18 @@ onPageSizeChange(size: number) {
   // LOAD DATA
   // -----------------------------
   loadTableData(search: string = '') {
-    
-     const req: TableDataRequest = {
+    this.fetchTableData(this.tableRequest(search));
+  }
+
+  private tableRequest(search = this.searchControl.value || ''): TableDataRequest {
+    return {
       pageIndex: this.pageindex(),
       pageSize: this.pageSize,
       search,
       sortField: this.sortField,
       sortOrder: this.sortOrder,
-      filters: Object.keys(this.filters).length 
-  ? this.filters 
-  : undefined
+      filters: Object.keys(this.filters).length ? this.filters : undefined,
     };
-
-    this.loader.show();
-    this.supplierService.getSupplierTableData(req).subscribe({
-      next: (res) => {
-        this.tblResult.set(res);
-      }, 
-      complete: () => {
-       this.loader.hide();
-      }
-    });
   }
 
   // -----------------------------
@@ -256,22 +267,13 @@ onPageSizeChange(size: number) {
   const filters = event.filters;
 
   this.pageindex.set(0);
-  const request: TableDataRequest = {
-    pageIndex: this.pageindex(),
-    pageSize: this.pageSize,
-    search: this.searchControl.value || '',
-    sortField: this.sortField,
-    sortOrder: this.sortOrder,
-    filters: {
-     code: this.getFilterValue(filters, 'code'),
-     name: this.getFilterValue(filters, 'name'),
-     agent: this.getFilterValue(filters, 'agent'),
-     gstIn: this.getFilterValue(filters, 'gstIn')
-    }
+  this.filters = {
+    code: this.getFilterValue(filters, 'code'),
+    name: this.getFilterValue(filters, 'name'),
+    agent: this.getFilterValue(filters, 'agent'),
+    gstIn: this.getFilterValue(filters, 'gstIn')
   };
-
-  this.filters = request.filters || {}
-  this.loadTableDataFromLazy(request);
+  this.loadTableData(this.searchControl.value || '');
   }
 
   getFilterValue(filters: any, field: string): string {
@@ -284,7 +286,7 @@ onPageSizeChange(size: number) {
   return val.toString(); // 🔥 convert to string
 }
 
-loadTableDataFromLazy(req: TableDataRequest) {
+private fetchTableData(req: TableDataRequest) {
   this.loader.show();
 
   this.supplierService.getSupplierTableData(req).subscribe({

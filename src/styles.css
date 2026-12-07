@@ -2477,3 +2477,50 @@ body.app-dark-theme .p-datatable tbody > tr:hover > td.action-column {
 .status-field .p-select,.status-field input{width:100%;min-height:38px;border-radius:7px}
 .app-dark-theme .status-change-dialog .p-dialog-header,.app-dark-theme .status-change-dialog .p-dialog-content,.app-dark-theme .status-change-dialog .p-dialog-footer{border-color:#303841;color:#e5edf6;background:#14181d}
 .app-dark-theme .status-dialog-title,.app-dark-theme .status-field,.app-dark-theme .status-voucher-summary{color:#e5edf6}.app-dark-theme .status-voucher-summary{border-color:#263d4f;background:#162330}
+
+.p-dialog.list-export-dialog {
+  --export-text: #243247;
+  --export-muted: #52647a;
+  --export-border: #dce5ee;
+  --export-subtle: #f4f7fa;
+  --export-accent: #0f766e;
+  --export-selected: #effaf7;
+  --export-icon-bg: #dff3ed;
+  --export-pdf-ink: #ad3e49;
+  --export-pdf-bg: #faecef;
+  color: var(--export-text);
+  border-radius: 1rem;
+}
+
+.app-dark-theme .p-dialog.list-export-dialog {
+  --export-text: #f1f5f9;
+  --export-muted: #aebac8;
+  --export-border: #37424d;
+  --export-subtle: #20262d;
+  --export-accent: #6dd8c5;
+  --export-selected: #142e2b;
+  --export-icon-bg: #20443d;
+  --export-pdf-ink: #ffb0b8;
+  --export-pdf-bg: #47292f;
+}
+
+.list-export-dialog .p-dialog-header {
+  padding: 1.125rem 1.25rem 0.875rem;
+}
+
+.list-export-dialog .p-dialog-content {
+  padding: 0 1.25rem 1.125rem;
+}
+
+.list-export-dialog .p-dialog-footer {
+  gap: 0.5rem;
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--export-border);
+}
+
+@media (max-width: 420px) {
+  .list-export-dialog .p-dialog-header,
+  .list-export-dialog .p-dialog-footer {
+    padding-inline: 1rem;
+  }
+}
